@@ -45,6 +45,98 @@
   possible for this option (just under 2GiB)."
   (cheshire-factory/make-json-factory {:max-input-string-length Integer/MAX_VALUE}))
 
+;;
+;; secret redaction
+;;
+;; Payloads carry secrets (typed text, cookies, script args, capabilities);
+;; keep them out of log lines and ex-data.
+
+(def ^:private secret-key-re
+  #"(?i)token|password|passwd|secret|api[-_]?key|access[-_]?key|credential|authorization")
+
+(def ^:private url-creds-re
+  #"[a-zA-Z][a-zA-Z0-9+.-]*://[^/@\s]+:[^/@\s]+@")
+
+;; W3C proxy settings carry credentials without a scheme, e.g. "user:pass@proxy:8080"
+(def ^:private bare-creds-re
+  #"^([^/@\s:]+):([^/@\s:]+)@([^/@\s]+)$")
+
+(defn log-secrets?
+  "True when `ETAOIN_LOG_SECRETS` is `1`, `true` or `yes`: log and report
+  payloads unredacted."
+  []
+  (contains? #{"1" "true" "yes"}
+             (some-> (System/getenv "ETAOIN_LOG_SECRETS") str/lower-case)))
+
+(def log-secrets (log-secrets?))
+
+(defn- redacted
+  "A stand-in for `v` that reveals nothing about it but its size."
+  [v]
+  (if (string? v)
+    (format "<redacted %d chars>" (count v))
+    "<redacted>"))
+
+(defn- secret-key? [k]
+  (boolean (and (or (keyword? k) (string? k) (symbol? k))
+                (re-find secret-key-re (name k)))))
+
+(defn- scrub
+  "Deeply redact values held under an obviously secret-bearing key, and strip
+  credentials from any url-ish strings."
+  [v]
+  (cond
+    ;; records are `map?` but cannot be `empty`d, and none of ours carry secrets
+    (record? v) v
+    (map? v)    (reduce-kv (fn [m k x]
+                             (assoc m k (if (secret-key? k) (redacted x) (scrub x))))
+                           (empty v)
+                           v)
+    (vector? v) (mapv scrub v)
+    (set? v)    (into #{} (map scrub) v)
+    (seq? v)    (doall (map scrub v))
+    (string? v) (cond
+                  (re-find url-creds-re v)     (util/strip-url-creds v)
+                  (re-matches bare-creds-re v) (str/replace v bare-creds-re "<redacted>@$3")
+                  :else                        v)
+    :else       v))
+
+(defn- redact-payload
+  "Redact secrets from a WebDriver request `payload`: [[scrub]], plus three keys
+  that hold secrets without being named like it. `:value` is a secret only
+  under `:cookie`; at the top level it's a locator term."
+  [payload]
+  (if-not (map? payload)
+    (scrub payload)
+    (cond-> (scrub payload)
+      ;; what the user typed, e.g. into a password field
+      (contains? payload :text)
+      (assoc :text (redacted (:text payload)))
+
+      ;; session cookies are credentials
+      (contains? (:cookie payload) :value)
+      (assoc-in [:cookie :value] (redacted (get-in payload [:cookie :value])))
+
+      ;; arguments handed to injected javascript
+      (contains? payload :script)
+      (assoc :args (mapv redacted (:args payload))))))
+
+(defn- for-report
+  "Return `payload` as it should appear in a log line or in ex-data."
+  [payload]
+  (if log-secrets payload (redact-payload payload)))
+
+(defn- driver-for-report
+  "Return `driver` as it should appear in ex-data. Only `:capabilities` and
+  `:webdriver-url` can hold credentials; the rest, including the live
+  `:process` record, is left as-is."
+  [driver]
+  (if log-secrets
+    driver
+    (cond-> driver
+      (:capabilities driver)  (update :capabilities scrub)
+      (:webdriver-url driver) (update :webdriver-url util/strip-url-creds))))
+
 (defn- url-item-str [item]
   (cond
     (keyword? item) (name item)
@@ -109,15 +201,15 @@
                         (str host ":" port))
                       (-> method name str/upper-case)
                       path
-                      (-> payload (or "")))
+                      (-> payload for-report (or "")))
         error (delay {:type     :etaoin/http-ex
-                      :driver   (realized-driver driver)
-                      :webdriver-url webdriver-url
+                      :driver   (-> driver realized-driver driver-for-report)
+                      :webdriver-url (some-> webdriver-url util/strip-url-creds)
                       :host     host
                       :port     port
                       :method   method
                       :path     path
-                      :payload  payload})
+                      :payload  (for-report payload)})
         resp  (try (http-request params)
                    (catch Throwable ex
                      {:exception ex}))]
