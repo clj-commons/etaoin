@@ -3563,7 +3563,9 @@
                         ;; NOTE: defaults overriding specific capabilities potentially set by above seems suspect
                         ;; but... maybe... not worth worrying about?
                         (->
-                         (drv/set-capabilities (:capabilities defaults-global))
+                          (drv/set-capabilities
+                            #_{:clj-kondo/ignore [:unknown-map-key]} ;; true not in our def, but keep for possibility of an alter-var-root
+                            (:capabilities defaults-global))
                          (drv/set-capabilities (get-in defaults [type :capabilities]))
                          (drv/set-capabilities capabilities)))
         caps          (:capabilities driver)
