@@ -34,7 +34,7 @@
 
   ;; test-doc-blocks - gen tests
   :test-doc-blocks {:replace-deps {org.clojure/clojure {:mvn/version "1.12.3"}
-                                   com.github.lread/test-doc-blocks  {:mvn/version "1.2.21"}}
+                                   com.github.lread/test-doc-blocks  {:mvn/version "1.2.22"}}
                     :replace-paths []
                     :ns-default lread.test-doc-blocks
                     :exec-args {:docs ["doc/01-user-guide.adoc"]}}
