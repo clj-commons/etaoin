@@ -119,6 +119,6 @@ If any of the unit tests fail on your machine, please submit an issue giving you
 
 == License
 
-Copyright © 2017&mdash;2020 Ivan Grishaev.
+Copyright © 2017-2026 Ivan Grishaev, additional contributions © 2022-2026 Michiel Borkent and Lee Read.
 
 Distributed under the Eclipse Public License either version 1.0 or (at your option) any later version.
