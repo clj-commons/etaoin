@@ -24,7 +24,7 @@
                       org.babashka/cli {:mvn/version "0.12.92"}
                       ch.qos.logback/logback-classic {:mvn/version "1.6.8"}
                       ;; for http-client which uses apache http client 4.x which uses commons logging
-                      org.slf4j/jcl-over-slf4j {:mvn/version "2.0.18"}}
+                      org.slf4j/jcl-over-slf4j {:mvn/version "2.0.20"}}
          :exec-fn test-shared/test
          :org.babashka/cli {:coerce {:nses [:symbol]
                                      :patterns [:string]
