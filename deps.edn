@@ -83,7 +83,7 @@
 
   :repl/cider
   {:extra-deps {org.clojure/clojure {:mvn/version "1.12.3"}
-                nrepl/nrepl {:mvn/version "1.7.0"}
+                nrepl/nrepl {:mvn/version "1.8.0"}
                 cider/cider-nrepl {:mvn/version "0.64.1"}
                 refactor-nrepl/refactor-nrepl {:mvn/version "3.14.0"}}
    :jvm-opts ["-XX:-OmitStackTraceInFastThrow"]
