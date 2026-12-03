@@ -85,7 +85,7 @@
   {:extra-deps {org.clojure/clojure {:mvn/version "1.12.8"}
                 nrepl/nrepl {:mvn/version "1.8.0"}
                 cider/cider-nrepl {:mvn/version "0.64.1"}
-                refactor-nrepl/refactor-nrepl {:mvn/version "3.14.0"}}
+                refactor-nrepl/refactor-nrepl {:mvn/version "3.16.0"}}
    :jvm-opts ["-XX:-OmitStackTraceInFastThrow"]
    :main-opts  ["-m" "nrepl.cmdline"
                 "--middleware" "[refactor-nrepl.middleware/wrap-refactor,cider.nrepl/cider-middleware]"
