@@ -154,7 +154,11 @@ Use current versions.
 Some ways to install WebDrivers:
 
 * Google link:{url-chromedriver}[Chrome Driver] +
-** macOS: `brew install chromedriver`
+** macOS: (download manually) +
+Homebrew no longer installs `chromedriver`: its cask is disabled because the binary does not pass the macOS Gatekeeper check. +
+Download the build matching your Chrome's major version.
+If you download it with a web browser, macOS quarantines it and refuses to run it; clear the flag with:
+`xattr -d com.apple.quarantine chromedriver`
 ** Windows: `scoop install chromedriver`
 ** Download: link:{url-chromedriver-dl}[Official Chromedriver download]
 
