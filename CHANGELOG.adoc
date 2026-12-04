@@ -19,6 +19,8 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+== v1.1.44 - 2026-12-04 [[v1.1.44]]
+
 * Changes
 ** {issue}716[#716]: The exceptions thrown by `upload-file` (when the file does not exist) and `print-page` (when the driver does not support it) no longer carry credentials.
 Both attached the whole driver map to their ex-data, including `:capabilities` -- which the user guide tells you to put provider tokens and proxy credentials in -- and an unredacted `:webdriver-url`.
@@ -45,6 +47,8 @@ The status was read from the response headers, where DevTools does not put it, s
 ** Migrate to org.clj-commons/slingshot
 ** Bumped deps
 ({lread})
+
+https://github.com/clj-commons/etaoin/compare/v1.1.43\...v1.1.44[commit log]
 
 == v1.1.43 - 2025-04-18 [[v1.1.43]]
 
