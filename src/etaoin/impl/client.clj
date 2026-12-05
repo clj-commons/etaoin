@@ -101,8 +101,17 @@
                   :else                        v)
     :else       v))
 
+(defn- redact-key-input
+  "Redact the keys of a key input source sent to Perform Actions; other input
+  sources hold no secrets."
+  [input]
+  (if (= "key" (:type input))
+    (update input :actions (partial mapv #(cond-> %
+                                            (contains? % :value) (update :value redacted))))
+    input))
+
 (defn- redact-payload
-  "Redact secrets from a WebDriver request `payload`: [[scrub]], plus three keys
+  "Redact secrets from a WebDriver request `payload`: [[scrub]], plus four keys
   that hold secrets without being named like it. `:value` is a secret only
   under `:cookie`; at the top level it's a locator term."
   [payload]
@@ -119,7 +128,11 @@
 
       ;; arguments handed to injected javascript
       (contains? payload :script)
-      (assoc :args (mapv redacted (:args payload))))))
+      (assoc :args (mapv redacted (:args payload)))
+
+      ;; keys typed through the actions API, e.g. a password typed key by key
+      (contains? payload :actions)
+      (update :actions (partial mapv redact-key-input)))))
 
 (defn- for-report
   "Return `payload` as it should appear in a log line or in ex-data."

@@ -50,6 +50,23 @@
     (testing "the script is not redacted"
       (is (= "return login(arguments[0])" (:script out))))))
 
+(deftest keys-typed-through-actions-are-redacted
+  (let [keyboard {:type "key" :id "k"
+                  :actions [{:type "keyDown" :value "p"}
+                            {:type "keyUp" :value "p"}
+                            {:type "pause" :duration 0}]}
+        mouse    {:type "pointer" :id "m" :parameters {:pointerType :mouse}
+                  :actions [{:type "pointerDown" :button 0}
+                            {:type "pointerUp" :button 0}]}
+        out      (redact {:actions (list keyboard mouse)})]
+    (testing "key values are redacted"
+      (is (= [{:type "keyDown" :value "<redacted 1 chars>"}
+              {:type "keyUp" :value "<redacted 1 chars>"}
+              {:type "pause" :duration 0}]
+             (-> out :actions first :actions))))
+    (testing "other input sources are left alone"
+      (is (= mouse (-> out :actions second))))))
+
 (deftest secret-bearing-capability-keys-are-redacted
   (let [caps (-> (redact {:capabilities
                           {:firstMatch [{:browserName        "chrome"
