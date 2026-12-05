@@ -28,9 +28,23 @@
 
    [{:tag :input :fn/enabled true} ".//input[@disabled=false()]"]
 
-   [{:tag :a :fn/link "yandex"} ".//a[contains(@href, \"yandex\")]"]])
+   [{:tag :a :fn/link "yandex"} ".//a[contains(@href, \"yandex\")]"]
+
+   [{:tag :p :fn/has-text "say \"hi\""} ".//p[contains(text(), 'say \"hi\"')]"]
+
+   [{:tag :p :fn/text "it's"} ".//p[text()=\"it's\"]"]
+
+   [{:tag :p :title "say \"hi\", it's"}
+    ".//p[@title=concat('say \"hi\", it', \"'\", 's')]"]])
 
 (deftest test-xpath-expand
   (doseq [[q xpath] xpath-samples]
     (testing (format "XPath %s" q)
       (is (= (xpath/expand q) xpath)))))
+
+(deftest test-literal
+  (is (= "\"plain\"" (xpath/literal "plain")))
+  (is (= "'say \"hi\"'" (xpath/literal "say \"hi\"")))
+  (is (= "\"it's\"" (xpath/literal "it's")))
+  (is (= "concat('', \"'\", 'quoted', \"'\", ' \"both\"')" (xpath/literal "'quoted' \"both\"")))
+  (is (= ".//text()[contains(., 'say \"hi\"')]/.." (xpath/node-by-text "say \"hi\""))))

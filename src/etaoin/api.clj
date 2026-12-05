@@ -2137,8 +2137,15 @@
   (use-locator driver query/locator-css))
 
 (defmacro ^:no-doc with-locator [driver locator & body]
-  `(binding [~driver (assoc ~driver :locator ~locator)]
-     ~@body))
+  ;; rebind a dynamic var, so that code called from body sees the locator too;
+  ;; shadow anything else, e.g. a local, which binding cannot rebind
+  (if (and (symbol? driver)
+           (not (contains? &env driver))
+           (some-> (resolve driver) meta :dynamic))
+    `(binding [~driver (assoc ~driver :locator ~locator)]
+       ~@body)
+    `(let [~driver (assoc ~driver :locator ~locator)]
+       ~@body)))
 
 (defmacro with-xpath
   "Execute `body` with default locator set to XPath."
@@ -3334,7 +3341,7 @@
   ;; The safaridriver docs mislead, the pid in the filename is not the pid of safaridriver,
   ;; it is of com.apple.WebDriver.HTTPService get the pid of whatever is listening to
   ;; specified safaridriver port, this is macOS specific, but so is safari
-  (let [{:keys [exit out]} (p/shell {:out :string} "lsof -ti" (str ":" port))]
+  (let [{:keys [exit out]} (p/shell {:out :string :continue true} "lsof -ti" (str ":" port))]
     (when (zero? exit)
       (str/trim out))))
 
@@ -3376,7 +3383,7 @@
   (proc/kill (:process driver))
   (doseq [f (:post-stop-fns driver)]
     (f driver))
-  (dissoc driver :process :args :env :capabilities :pre-stop-fns))
+  (dissoc driver :process :args :env :capabilities :post-stop-fns))
 
 (defn- -run-driver*
   [driver & [{:keys [dev
@@ -3478,10 +3485,15 @@
                         (stop-driver driver)
                         {:exception e}))]
             (if (not (:exception res))
-              (reduce (fn [driver action]
-                        (driver-action driver action))
-                      driver
-                      (:post-run-actions driver))
+              (try
+                (reduce (fn [driver action]
+                          (driver-action driver action))
+                        driver
+                        (:post-run-actions driver))
+                (catch Exception e
+                  ;; the WebDriver is running; don't leave it behind
+                  (stop-driver driver)
+                  (throw e)))
               (recur (inc try-num) (:exception res)))))))))
 
 
@@ -3598,7 +3610,7 @@
           driver
           (do 
             (delete-session driver)
-            (if (<= n max-tries)                 ; max total tries = 3
+            (if (< n max-tries)                  ; max total tries = 3
               (do (log/warnf e "Bad session detected. Try again %d/%d." (inc n) max-tries)
                   (recur (inc n)))
               (throw+ {:type :etaoin/retries
