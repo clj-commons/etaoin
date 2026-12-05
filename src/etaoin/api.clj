@@ -3383,7 +3383,7 @@
   (proc/kill (:process driver))
   (doseq [f (:post-stop-fns driver)]
     (f driver))
-  (dissoc driver :process :args :env :capabilities :pre-stop-fns))
+  (dissoc driver :process :args :env :capabilities :post-stop-fns))
 
 (defn- -run-driver*
   [driver & [{:keys [dev
@@ -3610,7 +3610,7 @@
           driver
           (do 
             (delete-session driver)
-            (if (<= n max-tries)                 ; max total tries = 3
+            (if (< n max-tries)                  ; max total tries = 3
               (do (log/warnf e "Bad session detected. Try again %d/%d." (inc n) max-tries)
                   (recur (inc n)))
               (throw+ {:type :etaoin/retries
