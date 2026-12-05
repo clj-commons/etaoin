@@ -228,17 +228,26 @@
                      {:exception ex}))]
     (if (:exception resp)
       (throw+ @error (:exception resp))
-      (let [body  (some-> resp :body parse-json)
-            error (delay (assoc @error
+      (let [status     (:status resp)
+            http-error (fn [response]
+                         (assoc @error
                                 :type :etaoin/http-error
-                                :status (:status resp)
-                                :response (error-response body)))]
+                                :status status
+                                :response response))
+            body       (try
+                         (some-> resp :body parse-json)
+                         (catch Exception ex
+                           (if (= 200 status)
+                             (throw ex)
+                             ;; a proxy can send HTML or text: report
+                             ;; status and body, parse failure as cause
+                             (throw+ (http-error (:body resp)) ex))))]
         (cond
-          (-> resp :status (not= 200))
-          (throw+ @error)
+          (not= 200 status)
+          (throw+ (http-error (error-response body)))
 
           (-> body :status (or 0) (> 0))
-          (throw+ @error)
+          (throw+ (http-error (error-response body)))
 
           :else
           body)))))
