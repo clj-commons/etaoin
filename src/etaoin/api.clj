@@ -1976,14 +1976,15 @@
 (defmacro with-frame
   "Excecute `body` within context of frame found via `driver` by query `q`.
 
-  Frame context is restored after call.
+  Frame context is restored after call, also when `body` throws.
   Result of `body` is returned."
   [driver q & body]
   `(do
      (switch-frame ~driver ~q)
-     (let [result# (do ~@body)]
-       (switch-frame-parent ~driver)
-       result#)))
+     (try
+       ~@body
+       (finally
+         (switch-frame-parent ~driver)))))
 
 ;;
 ;; logs

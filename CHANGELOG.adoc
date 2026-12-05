@@ -25,6 +25,9 @@ Previously the payload was reported verbatim, which meant text typed by `fill` o
 Credentials embedded in a `:webdriver-url` are stripped from the thrown map, as they already were from the log line.
 Set `ETAOIN_LOG_SECRETS` to `1`, `true` or `yes` to opt out and report payloads as-is.
 ({person}andriytyurnikov[@andriytyurnikov])
+** {issue}733[#733]: `with-frame` now switches back to the parent frame when its body throws.
+It used to leave the driver in the frame, so whatever ran next looked for elements in the wrong document.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
