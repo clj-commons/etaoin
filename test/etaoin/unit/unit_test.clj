@@ -1,6 +1,7 @@
 (ns etaoin.unit.unit-test
   (:require
    [babashka.fs :as fs]
+   [babashka.process :as p]
    [clojure.spec.alpha :as s]
    [clojure.test :refer [deftest is testing]]
    [clojure.tools.logging :as log]
@@ -298,3 +299,18 @@
     (is (= (s/conform ::spec/commands commands)
            valid-commands-tree))
     (is (s/invalid? (s/conform ::spec/commands invalid-commands)))))
+
+(deftest driver-stopped-when-safaridriver-log-discovery-fails
+  (let [kill-calls (atom 0)]
+    (with-redefs [proc/run    (fn [_ _] {:some :process})
+                  proc/kill   (fn [_] (swap! kill-calls inc))
+                  e/running?  (constantly true)
+                  ;; lsof finds nothing listening on the port
+                  p/shell     (fn [opts & _]
+                                (if (:continue opts)
+                                  {:exit 1 :out ""}
+                                  (throw (ex-info "lsof exited with 1" {}))))]
+      (is (thrown-with-msg? ExceptionInfo #"Cannot discover safaridriver log file pid"
+                            (e/with-safari {:driver-log-level "debug"} driver
+                              driver)))
+      (is (= 1 @kill-calls) "the running safaridriver is stopped"))))
