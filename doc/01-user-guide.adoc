@@ -3129,7 +3129,7 @@ That's the same map that you pass into a driver at creation time.
 
 Please note the IDE support is still experimental.
 If you encounter unexpected behavior, feel free to open an issue.
-At the moment, we only support Chrome and Firefox for IDE files.
+At the moment, we support Chrome, Firefox and Safari for IDE files.
 
 == Webdriver in Docker
 

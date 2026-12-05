@@ -19,6 +19,11 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Changes
+** {issue}727[#727]: IDE file playback is now tested on Safari.
+Two of the IDE tests are skipped on Safari, where safaridriver's Get Element Text and Element Send Keys behave differently from chromedriver and geckodriver.
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes

@@ -225,7 +225,7 @@
       "id": "0f801cca-fee4-45de-a6f9-98cd8957dd46",
       "comment": "",
       "command": "open",
-      "target": "/",
+      "target": "/test.html",
       "targets": [],
       "value": ""
     }, {
@@ -234,20 +234,6 @@
       "command": "setWindowSize",
       "target": "1680x960",
       "targets": [],
-      "value": ""
-    }, {
-      "id": "7adeb209-19d4-4729-87ac-7dd62cc4452a",
-      "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
       "value": ""
     }, {
       "id": "25853ec5-a129-4b8f-8137-573efd0ddd13",
@@ -584,16 +570,9 @@
     "commands": [{
       "id": "68ae59cd-0f84-4428-858e-489c37e970dd",
       "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
+      "command": "open",
+      "target": "/test.html",
+      "targets": [],
       "value": ""
     }, {
       "id": "d603cc03-4cc7-4a1d-a61f-ad04d984943f",
