@@ -1976,14 +1976,13 @@
 (defmacro with-frame
   "Excecute `body` within context of frame found via `driver` by query `q`.
 
-  Frame context is restored after call.
+  Frame context is restored after call, also when `body` throws.
   Result of `body` is returned."
   [driver q & body]
   `(do
      (switch-frame ~driver ~q)
-     (let [result# (do ~@body)]
-       (switch-frame-parent ~driver)
-       result#)))
+     (util/with-cleanup (switch-frame-parent ~driver)
+       ~@body)))
 
 ;;
 ;; logs
@@ -3052,10 +3051,8 @@
   [driver seconds & body]
   `(let [prev# (get-script-timeout ~driver)]
      (set-script-timeout ~driver ~seconds)
-     (try
-       ~@body
-       (finally
-         (set-script-timeout ~driver prev#)))))
+     (util/with-cleanup (set-script-timeout ~driver prev#)
+       ~@body)))
 
 ;;
 ;; screenshots
@@ -3250,7 +3247,7 @@
   "Executes `body` with postmortem handling.
   Good for forensics.
 
-  If an exception occurs, saves:
+  If an exception occurs, saves the following, then rethrows the exception:
   - screenshot `.png` to `:dir-img` else `:dir` else current working directory
   - page source `.html` to `:dir-scr` else `:dir`  else current working directory
   - console log `.json` to `:dir-log` else `:dir` else current working directory
@@ -3268,7 +3265,12 @@
   `(try
      ~@body
      (catch Exception e#
-       (postmortem-handler ~driver ~opts)
+       ;; saving can fail too, e.g. when the browser is gone; the original
+       ;; exception is the one to report
+       (try
+         (postmortem-handler ~driver ~opts)
+         (catch Exception pe#
+           (.addSuppressed e# pe#)))
        (throw e#))))
 
 ;;
@@ -3623,11 +3625,9 @@
   "Have `driver` close the current session, then, if Etaoin launched it, kill the WebDriver process."
   [driver]
   (let [process (:process driver)]
-    (try
-      (disconnect-driver driver)
-      (finally
-        (when process
-          (stop-driver driver))))))
+    (util/with-cleanup (when process
+                         (stop-driver driver))
+      (disconnect-driver driver))))
 
 (defn boot-driver
   "Launch and return a driver of `type` (e.g. `:chrome`, `:firefox` `:safari` `:edge`)
@@ -3734,10 +3734,8 @@
                              args
                              (cons nil args))]
     `(let [~bind (boot-driver ~type ~opts)]
-      (try
-        ~@body
-        (finally
-          (quit ~bind))))))
+       (util/with-cleanup (quit ~bind)
+         ~@body))))
 
 (defmacro ^:no-doc with-headless-driver
   {:arglists '([type opts? bind & body])}

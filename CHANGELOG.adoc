@@ -19,6 +19,24 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Changes
+** {issue}716[#716]: Secrets in WebDriver request payloads are now redacted from Etaoin's debug log and from the ex-data of the exceptions it throws.
+Previously the payload was reported verbatim, which meant text typed by `fill` or through the actions API (passwords), `set-cookie` values (session tokens), `js-execute` arguments, and the capabilities map sent when creating a session (provider tokens, proxy credentials) all appeared in cleartext.
+Credentials embedded in a `:webdriver-url` are stripped from the thrown map, as they already were from the log line.
+Set `ETAOIN_LOG_SECRETS` to `1`, `true` or `yes` to opt out and report payloads as-is.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}733[#733]: `with-frame` now switches back to the parent frame when its body throws.
+It used to leave the driver in the frame, so whatever ran next looked for elements in the wrong document.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}734[#734]: When cleanup fails after the code it wraps has thrown, Etaoin now rethrows the original exception, with the cleanup's failure attached as suppressed.
+This applies to `with-driver` and the `with-<browser>` macros, `quit`, `with-frame`, `with-script-timeout` and `with-postmortem`.
+Previously the cleanup's exception replaced the original; for example, when the browser had crashed, `with-postmortem` reported its failed screenshot instead of the error that triggered it.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}735[#735]: When a WebDriver request fails with an error status and a body that isn't JSON, such as an HTML error page from a proxy in front of the WebDriver, Etaoin again throws `:etaoin/http-error` with the `:status` and the body text as `:response`.
+Since v1.1.43 ({issue}696[#696]) it threw only the JSON parse exception, without the status or the request; that exception is now attached as the cause.
+A successful response that isn't JSON still throws the parse exception, as #696 intended.
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes
