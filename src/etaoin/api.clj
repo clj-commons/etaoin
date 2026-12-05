@@ -3341,7 +3341,7 @@
   ;; The safaridriver docs mislead, the pid in the filename is not the pid of safaridriver,
   ;; it is of com.apple.WebDriver.HTTPService get the pid of whatever is listening to
   ;; specified safaridriver port, this is macOS specific, but so is safari
-  (let [{:keys [exit out]} (p/shell {:out :string} "lsof -ti" (str ":" port))]
+  (let [{:keys [exit out]} (p/shell {:out :string :continue true} "lsof -ti" (str ":" port))]
     (when (zero? exit)
       (str/trim out))))
 
@@ -3485,10 +3485,15 @@
                         (stop-driver driver)
                         {:exception e}))]
             (if (not (:exception res))
-              (reduce (fn [driver action]
-                        (driver-action driver action))
-                      driver
-                      (:post-run-actions driver))
+              (try
+                (reduce (fn [driver action]
+                          (driver-action driver action))
+                        driver
+                        (:post-run-actions driver))
+                (catch Exception e
+                  ;; the WebDriver is running; don't leave it behind
+                  (stop-driver driver)
+                  (throw e)))
               (recur (inc try-num) (:exception res)))))))))
 
 
