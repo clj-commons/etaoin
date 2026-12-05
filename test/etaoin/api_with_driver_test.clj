@@ -14,6 +14,7 @@
             [etaoin.api2 :as e2]
             [etaoin.api-test :as api-test]
             [etaoin.test-report]
+            [etaoin.impl.proc :as proc]
             [etaoin.impl.util :as util]))
 
 (defn- match-count [re s]
@@ -427,7 +428,9 @@
                 (e/with-safari {:driver-log-level "debug"
                                 :post-stop-fns [(fn [driver]
                                                   (reset! dlf (:driver-log-file driver)))]} driver
-                  (p/destroy (:process driver)))
+                  ;; proc/kill waits for the exit, so the cleanup's Delete Session
+                  ;; cannot reach a live safaridriver
+                  (proc/kill (:process driver)))
                 (catch Throwable ex
                   {:exception ex}))]
         (is (some? exception))
