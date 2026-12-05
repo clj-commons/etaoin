@@ -19,6 +19,11 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Changes
+** {issue}740[#740]: Text and attribute values containing a double quote now work in map queries, such as `{:fn/has-text "say \"hi\""}`, and in `has-text?` and `wait-has-text`.
+The XPath Etaoin built from them was invalid, so the query failed.
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes
