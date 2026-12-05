@@ -32,6 +32,10 @@ It used to leave the driver in the frame, so whatever ran next looked for elemen
 This applies to `with-driver` and the `with-<browser>` macros, `quit`, `with-frame`, `with-script-timeout` and `with-postmortem`.
 Previously the cleanup's exception replaced the original; for example, when the browser had crashed, `with-postmortem` reported its failed screenshot instead of the error that triggered it.
 ({person}andriytyurnikov[@andriytyurnikov])
+** {issue}735[#735]: When a WebDriver request fails with an error status and a body that isn't JSON, such as an HTML error page from a proxy in front of the WebDriver, Etaoin again throws `:etaoin/http-error` with the `:status` and the body text as `:response`.
+Since v1.1.43 ({issue}696[#696]) it threw only the JSON parse exception, without the status or the request; that exception is now attached as the cause.
+A successful response that isn't JSON still throws the parse exception, as #696 intended.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 

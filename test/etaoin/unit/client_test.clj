@@ -134,3 +134,20 @@
   (testing "ETAOIN_LOG_SECRETS is what turns redaction off"
     (with-redefs [client/log-secrets true]
       (is (= {:text "hunter2-my-password"} (for-report {:text "hunter2-my-password"}))))))
+
+(deftest an-error-response-that-is-not-json-is-reported-as-an-http-error
+  (with-redefs [client/http-request (fn [_] {:status 502 :body "<html>502 Bad Gateway</html>"})]
+    (let [ex  (try (client/call {:type :chrome :host "localhost" :port 4444} :get [:session "s" :url] nil)
+                   nil
+                   (catch Throwable t t))
+          exd (ex-data ex)]
+      (is (= :etaoin/http-error (:type exd)))
+      (is (= 502 (:status exd)))
+      (is (= "<html>502 Bad Gateway</html>" (:response exd)))
+      (testing "the parse failure is kept as the cause"
+        (is (re-find #"Unexpected character" (ex-message (ex-cause ex))))))))
+
+(deftest a-successful-response-that-is-not-json-still-throws-the-parse-failure
+  (with-redefs [client/http-request (fn [_] {:status 200 :body "not json"})]
+    (is (thrown-with-msg? Exception #"Unrecognized token 'not'"
+                          (client/call {:type :chrome :host "localhost" :port 4444} :get [:session "s" :url] nil)))))
