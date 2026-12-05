@@ -86,19 +86,33 @@
   (testing "a WebDriver click is user-initiated as far as the browser is concerned"
     ;; Gives the suggestion test its meaning: an absent suggestion could otherwise just
     ;; mean the browser never believed a user touched the field.
-    (e/go api-test/*driver* (api-test/test-server-url "autofill-new-password.html"))
-    (e/wait-visible api-test/*driver* {:id :af-end})
-    (let [activation #(e/js-execute api-test/*driver*
+    ;;
+    ;; Checks transient activation (isActive), not sticky (hasBeenActive): under
+    ;; automation Safari sets hasBeenActive about 300ms after load with no input, so on
+    ;; a slow run it is already true before the click. isActive comes only from input,
+    ;; and lasts 5s.
+    (let [driver     api-test/*driver*
+          activation #(e/js-execute driver
                                     "return navigator.userActivation
-                                              ? navigator.userActivation.hasBeenActive
-                                              : nil")]
-      (if (nil? (activation))
-        (is (not (e/driver? api-test/*driver* :safari))
-            "Safari should support navigator.userActivation")
-        (do
-          (is (false? (activation)) "no activation before any input")
-          (e/click api-test/*driver* :af-pass)
-          (is (true? (activation)) "a WebDriver click is a genuine user activation"))))))
+                                              ? navigator.userActivation.isActive
+                                              : null")]
+      ;; Safari drops clicks (https://github.com/clj-commons/etaoin/issues/683), leaving
+      ;; BODY focused and no activation. Reload and retry rather than reporting a dropped
+      ;; click as a missing activation.
+      (loop [tries 3]
+        (e/go driver (api-test/test-server-url "autofill-new-password.html"))
+        (e/wait-visible driver {:id :af-end})
+        (let [before (activation)]
+          (if (nil? before)
+            (is (not (e/driver? driver :safari))
+                "Safari should support navigator.userActivation")
+            (do
+              (e/click driver :af-pass)
+              (if (and (= "BODY" (active-id driver)) (pos? tries))
+                (recur (dec tries))
+                (do
+                  (is (false? before) "no activation before any input")
+                  (is (true? (activation)) "a WebDriver click is a genuine user activation"))))))))))
 
 (deftest automation-sees-no-strong-password-suggestion
   (testing "dwelling on a focused new-password field does not fill it"
