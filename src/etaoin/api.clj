@@ -2137,8 +2137,15 @@
   (use-locator driver query/locator-css))
 
 (defmacro ^:no-doc with-locator [driver locator & body]
-  `(binding [~driver (assoc ~driver :locator ~locator)]
-     ~@body))
+  ;; rebind a dynamic var, so that code called from body sees the locator too;
+  ;; shadow anything else, e.g. a local, which binding cannot rebind
+  (if (and (symbol? driver)
+           (not (contains? &env driver))
+           (some-> (resolve driver) meta :dynamic))
+    `(binding [~driver (assoc ~driver :locator ~locator)]
+       ~@body)
+    `(let [~driver (assoc ~driver :locator ~locator)]
+       ~@body)))
 
 (defmacro with-xpath
   "Execute `body` with default locator set to XPath."
