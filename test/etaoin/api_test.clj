@@ -131,9 +131,11 @@
                   (recur))
                 (throw (ex-info "Timed out waiting for ready test server" {}))))))
         (println "Test server ready"))
-      (f)
-      (p/destroy proc)
-      @proc)))
+      (try
+        (f)
+        (finally
+          (p/destroy proc)
+          @proc)))))
 
 (use-fixtures
   :once
