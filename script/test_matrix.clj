@@ -43,7 +43,7 @@
 (defn- github-actions-matrix []
   (let [jdks ["11" "17" "21" "25"]
         oses ["ubuntu" "macos" "windows"]
-        ide-browsers ["chrome" "firefox"]
+        ide-browsers ["chrome" "firefox" "safari"]
         api-browsers ["chrome" "firefox" "edge" "safari"]
         platforms ["jvm" "bb"]
         default-opts {:jdk-version "25"}] ;; if only testing on one, test on latest LTS
@@ -53,7 +53,8 @@
              (test-def (merge default-opts {:os os :id "unit" :platform platform})))
            (for [os oses
                  platform platforms
-                 browser ide-browsers]
+                 browser ide-browsers
+                 :when (or (= "macos" os) (not= "safari" browser))]
              (test-def (merge default-opts
                               {:os os :id "ide" :platform platform :browser browser})))
            (for [os oses

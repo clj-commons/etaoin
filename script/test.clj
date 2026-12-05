@@ -65,7 +65,7 @@
 
   (status/line :detail "\nNotes
 - plural options can accept multiple values, ex: --browsers chrome firefox --suites api ide
-- ide tests default to (and support) firefox and chrome only (other browsers will be ignored).
+- ide tests default to firefox and chrome, and also support safari (other browsers will be ignored).
 - api tests default browsers based on OS on which they are run .
 - unit tests pay no attention to --browsers, but do rely on firefox and chrome.
 - launching a virtual display is automatic when in docker"))
