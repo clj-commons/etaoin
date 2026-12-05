@@ -24,6 +24,8 @@ A release with an intentional breaking changes is marked with:
 ({person}andriytyurnikov[@andriytyurnikov])
 ** {issue}733[#733]: `with-frame` now switches back to the parent frame when its body throws
 ({person}andriytyurnikov[@andriytyurnikov])
+** {issue}734[#734]: When cleanup fails after an exception, rethrow the original exception instead of the cleanup's
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 

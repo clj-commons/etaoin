@@ -60,6 +60,22 @@
                       template args))))
   (System/exit code))
 
+(defmacro with-cleanup
+  "Evaluates `body`, then `cleanup`, also when `body` throws, and returns the
+  result of `body`. When both throw, rethrows the exception from `body`, with
+  the one from `cleanup` added to it as suppressed."
+  [cleanup & body]
+  `(let [result# (try
+                   ~@body
+                   (catch Throwable t#
+                     (try
+                       ~cleanup
+                       (catch Throwable c#
+                         (.addSuppressed t# c#)))
+                     (throw t#)))]
+     ~cleanup
+     result#))
+
 (defmacro with-tmp-file [prefix suffix bind & body]
   `(let [tmp#  (File/createTempFile ~prefix ~suffix)
          ~bind (.getAbsolutePath tmp#)]
