@@ -118,22 +118,30 @@
   (binding [*test-server-port* (find-available-port)]
     (let [proc (p/process {:out :inherit :err :inherit}
                           "bb test-server --port" *test-server-port*)]
-      (let [deadline (+ (System/currentTimeMillis) 15000)
-            test-url (test-server-url "test.html") ]
-        (loop []
-          (let [resp (try (client/http-request {:method :get :uri test-url})
-                          (catch Throwable _ :not-ready))]
-            (when (= :not-ready resp)
-              (if (< (System/currentTimeMillis) deadline)
-                (do
-                  (println "- waiting for test-server to be ready at" test-url)
-                  (Thread/sleep 1000)
-                  (recur))
-                (throw (ex-info "Timed out waiting for ready test server" {}))))))
-        (println "Test server ready"))
-      (f)
-      (p/destroy proc)
-      @proc)))
+      (try
+        (let [deadline (+ (System/currentTimeMillis) 15000)
+              test-url (test-server-url "test.html") ]
+          (loop []
+            (let [resp (try (client/http-request {:method :get :uri test-url})
+                            (catch Throwable _ :not-ready))]
+              (when (= :not-ready resp)
+                (cond
+                  (not (p/alive? proc))
+                  (throw (ex-info "Test server exited before it was ready" {:exit (:exit @proc)}))
+
+                  (< (System/currentTimeMillis) deadline)
+                  (do
+                    (println "- waiting for test-server to be ready at" test-url)
+                    (Thread/sleep 1000)
+                    (recur))
+
+                  :else
+                  (throw (ex-info "Timed out waiting for ready test server" {}))))))
+          (println "Test server ready"))
+        (f)
+        (finally
+          (p/destroy proc)
+          @proc)))))
 
 (use-fixtures
   :once
