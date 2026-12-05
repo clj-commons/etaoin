@@ -114,6 +114,7 @@ Add the following under `:deps` to your `bb.edn` file:
 ====
 Babashka uses https://github.com/ptaoussanis/timbre[timbre] for logging.
 Timbre's default logging level is debug.
+At debug level, Etaoin logs each WebDriver request it sends, with secrets redacted; see <<secrets>>.
 For a quieter Etaoin experience when using babashka, set the timbre default log level to info:
 
 //:test-doc-blocks/skip
@@ -2213,6 +2214,34 @@ The available `with-postmortem` options are:
  ;; a string template to format a timestamp; See SimpleDateFormat Java class
  :date-format "yyyy-MM-dd-HH-mm-ss"}
 ----
+
+=== Secrets in Logs and Error Reports [[secrets]]
+
+Etaoin logs each WebDriver request it sends at debug level, and when a request fails, the exception it throws carries the request in its ex-data.
+Requests often hold secrets:
+
+* `fill` and the other fill functions send what you type, perhaps a password
+* the <<actions,actions API>> sends keys one by one
+* `set-cookie` sends cookie values, perhaps a session token
+* `js-execute` sends the arguments you give it
+* creating a session sends your `:capabilities`, which may hold provider tokens or proxy credentials
+
+So Etaoin redacts these from what it logs and reports:
+
+* the text sent to an element, and the keys sent through the actions API
+* cookie values
+* script arguments
+* any value under a key whose name suggests a secret, such as `password`, `token`, `secret`, `api-key`, `access-key`, `credential` or `authorization`
+* credentials in URLs, such as `https://user:pass@host`, and in proxy settings, such as `user:pass@proxy:8080`
+
+A redacted string shows only its length, for example `<redacted 12 chars>`, so you can still tell whether something of the expected size was sent.
+Other redacted values show as `<redacted>`.
+In an exception's ex-data, the driver map's `:capabilities` and `:webdriver-url` are redacted the same way.
+
+Redaction only applies to what Etaoin logs and reports; the requests it sends are unchanged.
+
+When you're debugging on a machine where revealing your own secrets is not a concern, set the `ETAOIN_LOG_SECRETS` environment variable to `1`, `true` or `yes` for the process that runs Etaoin.
+Etaoin then logs and reports requests as they are.
 
 == Driver Options [[driver-options]]
 
