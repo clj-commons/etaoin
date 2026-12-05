@@ -29,6 +29,9 @@ They rebound the driver with `binding`, so they only compiled when it was a dyna
 ** {issue}742[#742]: When Etaoin fails to find safaridriver's log file at launch (with `:driver-log-level` set), it now stops the safaridriver it started.
 The process used to be left running. The failure is also now reported as "Cannot discover safaridriver log file pid" rather than as a failed `lsof` command.
 ({person}andriytyurnikov[@andriytyurnikov])
+** {issue}743[#743]: Two driver lifecycle details: the bad-session workaround from {issue}676[#676] now gives up after 3 tries, as intended, rather than 4.
+And the driver that `stop-driver` returns no longer carries `:post-stop-fns`, so stopping it again doesn't run them a second time.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 

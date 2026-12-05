@@ -314,3 +314,22 @@
                             (e/with-safari {:driver-log-level "debug"} driver
                               driver)))
       (is (= 1 @kill-calls) "the running safaridriver is stopped"))))
+
+(deftest stop-driver-runs-post-stop-fns-once
+  (let [calls (atom 0)]
+    (with-redefs [proc/kill (fn [_])]
+      (-> {:type :chrome :process {:some :process} :post-stop-fns [(fn [_] (swap! calls inc))]}
+          e/stop-driver
+          e/stop-driver))
+    (is (= 1 @calls) "the driver stop-driver returns no longer carries the post-stop-fns")))
+
+(deftest bad-session-retries-stop-after-3-tries
+  (let [creates (atom 0)]
+    (with-redefs [e/get-status        (constantly {:ready true})
+                  e/create-session    (fn [& _] (swap! creates inc) "session")
+                  e/get-window-handle (fn [_] (throw (ex-info "bad session" {})))
+                  e/delete-session    (fn [_])
+                  log/log*            (fn [& _])]
+      (is (thrown-with-msg? ExceptionInfo #"Could not create a good session"
+                            (e/boot-driver :chrome {:webdriver-url "http://localhost:4444"}))))
+    (is (= 3 @creates))))
