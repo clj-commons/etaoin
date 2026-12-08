@@ -8,7 +8,7 @@
         org.babashka/http-server {:mvn/version "0.1.14"}
         wevre/natural-compare {:mvn/version "0.0.10"}
         io.github.babashka/neil {:git/tag "v0.3.71" :git/sha "78e11f7"}
-        com.github.liquidz/antq {:git/sha "b9ba070f60ab126279f35dd88e05d64bfa458f2c"}}
+        com.github.liquidz/antq {:git/sha "e26246bf839a1b491e68db5bbf5c6729d14d6668"}}
  :tasks
  {;; setup
   :requires ([babashka.classpath :as cp]
