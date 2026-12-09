@@ -19,6 +19,16 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Changes
+** {issue}716[#716]: Redact secrets from debug logs and thrown exceptions (set `ETAOIN_LOG_SECRETS=true` to opt out)
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}733[#733]: `with-frame` now switches back to the parent frame when its body throws
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}734[#734]: When cleanup fails after an exception, rethrow the original exception instead of the cleanup's
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}735[#735]: Again throw `:etaoin/http-error` with the status when a WebDriver error response isn't JSON
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes

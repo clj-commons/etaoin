@@ -114,6 +114,7 @@ Add the following under `:deps` to your `bb.edn` file:
 ====
 Babashka uses https://github.com/ptaoussanis/timbre[timbre] for logging.
 Timbre's default logging level is debug.
+At debug level, Etaoin logs each WebDriver request it sends, with secrets redacted; see <<secrets>>.
 For a quieter Etaoin experience when using babashka, set the timbre default log level to info:
 
 //:test-doc-blocks/skip
@@ -2213,6 +2214,15 @@ The available `with-postmortem` options are:
  ;; a string template to format a timestamp; See SimpleDateFormat Java class
  :date-format "yyyy-MM-dd-HH-mm-ss"}
 ----
+
+=== Secrets in Logs and Error Reports [[secrets]]
+
+Etaoin logs each WebDriver request at debug level, and a failed request ends up in the ex-data of the exception Etaoin throws.
+Etaoin redacts secrets from both: text sent to elements, keys sent through the <<actions,actions API>>, cookie values, script arguments, values under keys named like `password` or `token`, and credentials in URLs and proxy settings.
+A redacted string shows only its length, for example `<redacted 12 chars>`.
+The requests sent to the WebDriver are unchanged.
+
+To log and report requests as they are, set the `ETAOIN_LOG_SECRETS` environment variable to `1`, `true` or `yes`.
 
 == Driver Options [[driver-options]]
 
