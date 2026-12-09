@@ -19,6 +19,20 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Changes
+** {issue}740[#740]: Text and attribute values containing a double quote now work in map queries, such as `{:fn/has-text "say \"hi\""}`, and in `has-text?` and `wait-has-text`.
+The XPath Etaoin built from them was invalid, so the query failed.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}741[#741]: `with-css` and `with-xpath` now work with a driver held in a local, such as one bound by `with-chrome`.
+They rebound the driver with `binding`, so they only compiled when it was a dynamic var; with a dynamic var they still use `binding`.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}742[#742]: When Etaoin fails to find safaridriver's log file at launch (with `:driver-log-level` set), it now stops the safaridriver it started.
+The process used to be left running. The failure is also now reported as "Cannot discover safaridriver log file pid" rather than as a failed `lsof` command.
+({person}andriytyurnikov[@andriytyurnikov])
+** {issue}743[#743]: Two driver lifecycle details: the bad-session workaround from {issue}676[#676] now gives up after 3 tries, as intended, rather than 4.
+And the driver that `stop-driver` returns no longer carries `:post-stop-fns`, so stopping it again doesn't run them a second time.
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes

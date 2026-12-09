@@ -7,9 +7,19 @@
 
 (def Q \")
 
+(defn literal
+  "Returns `s` as an XPath string literal. XPath 1.0 has no escape for
+  quotes, so a string holding both kinds is built with concat()."
+  [s]
+  (cond
+    (not (string/includes? s "\"")) (str \" s \")
+    (not (string/includes? s "'"))  (str \' s \')
+    :else (format "concat(%s)"
+                  (string/join ", \"'\", " (map #(str \' % \') (string/split s #"'" -1))))))
+
 (defn node-by-text
   [text]
-  (format ".//text()[contains(., %s%s%s)]/.." Q text Q))
+  (format ".//text()[contains(., %s)]/.." (literal (str text))))
 
 (defmulti to-str type)
 
@@ -28,11 +38,11 @@
 
 (defn node-contains
   [what text]
-  (format "[contains(%s, %s%s%s)]" (to-str what) Q (to-str text) Q))
+  (format "[contains(%s, %s)]" (to-str what) (literal (to-str text))))
 
 (defn node-equals
   [what text]
-  (format "[%s=%s%s%s]" (to-str what) Q (to-str text) Q))
+  (format "[%s=%s]" (to-str what) (literal (to-str text))))
 
 (defn node-boolean
   [what bool]

@@ -920,6 +920,19 @@
     (e/set-hash *driver* "goodbye")
     (is (str/ends-with? (e/get-url *driver*) "/test.html#goodbye"))))
 
+(deftest test-query-text-with-quotes
+  (e/js-execute *driver* "var p = document.createElement('p');
+                          p.id = 'quotes';
+                          p.textContent = arguments[0];
+                          document.body.appendChild(p);"
+                "say \"hi\", it's")
+  (doseq [text ["say \"hi\"" "it's" "say \"hi\", it's"]]
+    (testing text
+      (is (= "quotes" (e/get-element-attr-el *driver*
+                                             (e/query *driver* {:tag :p :fn/has-text text})
+                                             "id")))
+      (is (true? (e/has-text? *driver* text))))))
+
 (deftest test-query
   (testing "finding an element by id keyword"
     (let [el (e/query *driver* :find-element-by-id)]
